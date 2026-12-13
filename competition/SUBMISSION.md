@@ -31,7 +31,7 @@ It needs one GPU (we measured on an H100). It downloads only public files, needs
 
 ## What it builds on
 
-- ContextBench (Rulin Shao et al.), commit a92c98c037bc2fff678cad10015baccc3858cc49, Apache-2.0: the tasks, runner and graders.
+- ContextBench, introduced in *Context Language Models* (Shao et al., arXiv:2609.37725), https://github.com/RulinShao/ContextBench at commit a92c98c037bc2fff678cad10015baccc3858cc49, Apache-2.0: the tasks, runner and graders. That paper also trains a model (Qwen3.5-9B, with online RL) to edit its own context; we reused its benchmark, not its method.
 - Qwen3.5-4B (Alibaba Cloud), revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a, Apache-2.0: the base model.
 - Halo's public training and vLLM images.
 

@@ -162,7 +162,7 @@ final_review: false
 #      for example trajectories.tar.gz.
 trajectories: []
 builds_on:       # anyone else's published work you reused. You only get credit for what you add on top.
-  - "ContextBench (Rulin Shao et al.), https://github.com/RulinShao/ContextBench, commit a92c98c037bc2fff678cad10015baccc3858cc49, Apache-2.0: tasks, runner and graders"
+  - "ContextBench, introduced in Context Language Models (Shao et al., arXiv:2609.37725), https://github.com/RulinShao/ContextBench, commit a92c98c037bc2fff678cad10015baccc3858cc49, Apache-2.0: tasks, runner and graders"
   - "Qwen3.5-4B (Alibaba Cloud), https://huggingface.co/Qwen/Qwen3.5-4B, revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a, Apache-2.0: the base model"
   - "Halo (White Circle) training and vLLM images: the SFT trainer and the official evaluation image"
 #     # anyone else's published work you reused. You only get credit for what you add on top.
