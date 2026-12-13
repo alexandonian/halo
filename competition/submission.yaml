@@ -58,7 +58,7 @@ run:
   config: ""
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H100"  # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  minutes: 68       # eval.py for one seed on one H100 (the submitted model, both prompts): 67, 68 and 69 minutes on seeds 1-3
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -80,10 +80,18 @@ result:
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
   points:
-    - {label: "Tool prompt, official command, mean of seeds 1-3", baseline: 0.044, value: 1.0}
-    - {label: "Tool + strategy prompt, official command, seed 1 (untrained base run on seed 1 only)", baseline: 0.008, value: 1.0}
+    # Official command: eval.py in Halo's training image, one H100, merged weights in bfloat16, greedy, thinking off.
+    - {label: "Tool prompt, official command, mean of seeds 1-3 (base 0.047, 0.047, 0.039; ours 1.000 each)", baseline: 0.044, value: 1.0}
+    - {label: "Tool + strategy prompt, official command (base run on seed 1 only; ours 1.000 on seeds 1-3)", baseline: 0.008, value: 1.0}
+    - {label: "Thinking on, Tool prompt, official command, mean of seeds 1-3, base only (ours not run with thinking on)", baseline: 0.018, value: null}
     - {label: "LiveCodeBench pass@1, 300 problems (slowdown: general ability)", baseline: 0.297, value: 0.163}
     - {label: "GPQA Diamond accuracy, 198 questions", baseline: 0.510, value: 0.540}
+    # Fast route: the same tasks and seeds through Halo's vLLM 0.32.0 image on one H200, requests batched. Used for
+    # the writeup's size and variant tables; the submitted model was scored on the official command only. Untrained
+    # rows are sensitive to batching, so base numbers differ from the official command's; both are near zero.
+    - {label: "No tool (the model reads the stream in its window only), fast route, mean of seeds 1-3, base only", baseline: 0.177, value: null}
+    - {label: "Tool prompt, fast route, mean of seeds 1-3, base only (official command: 0.044)", baseline: 0.005, value: null}
+    - {label: "Tool + strategy prompt, fast route, mean of seeds 1-3, base only (official command, seed 1: 0.008)", baseline: 0.039, value: null}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -168,7 +176,7 @@ agents:           # coding agents used
   - {name: "Claude Code", model: "claude-opus-5-5"}
   - {name: "Claude Code", model: "claude-sonnet-5-5"}
   - {name: "Codex CLI", model: "gpt-6.1-sol"}
-notes: "The task is to keep what later operations need while a task streams more text than the window holds. The model gets one code tool and edits its own context with it: offload a message, collapse a finished call, pin what must stay. Training data is scripted: for each of four task families, a scripted policy plays the task through the same environment the model is scored in, and each turn becomes one example (96 episodes, 3,882 examples under two prompts). Qwen3.5-4B LoRA (rank 64, alpha 128), learning rate 1e-4, 586 steps, 66 minutes on one H200 on Modal. Model and dataset are private until the final submission; they will be public with cards for the White Circle Halo Competition."          # free form: anything else the judges should know
+notes: "The task is to keep what later operations need while a task streams more text than the window holds. The model gets one code tool and edits its own context with it: offload a message, collapse a finished call, pin what must stay. Training data is scripted: for each of four task families, a scripted policy plays the task through the same environment the model is scored in, and each turn becomes one example (96 episodes, 3,882 examples under two prompts). Qwen3.5-4B LoRA (rank 64, alpha 128), learning rate 1e-4, 586 steps, 66 minutes on one H200 on Modal. Model and dataset are private until the final submission; they will be public with cards for the White Circle Halo Competition. The writeup also reports other checkpoints: three separately trained 4B variants, a trained Qwen3.8-27B, and the untrained 27B and Qwen4-35B-A3B. They are not this submission's model, so they are in the writeup, not in result.points."          # free form: anything else the judges should know
 limitations: "1.000 is the ceiling: the model solves every task measured, so these tasks cannot rank it against a better one. Twelve tasks a row (three seeds of four). All four task families are in training, and the evaluation seeds are fresh; this tests unseen tasks of trained families, not transfer to a new family. Training data is scripted, so the result measures how well the model learned each scripted policy. Wording matters: one variant trained on one prompt scored 1.000 under it and 0.500 under the other. It costs coding ability: LiveCodeBench pass@1 fell from 0.297 to 0.163 (paired 95% interval -0.180 to -0.087); GPQA Diamond did not move beyond noise (+0.030, interval -0.035 to +0.091). The larger models and training variants were scored on a faster route (Halo's vLLM image), not the official command. Thinking on was measured for untrained models only."    # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
