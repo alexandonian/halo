@@ -1,0 +1,49 @@
+{
+  "release_card": "https://huggingface.co/datasets/context-language-model/ContextBench/raw/52bd961207ae9a0a79631c6fb65b162af9272983/README.md",
+  "release_card_sha256": "56d65242dc8d94b376f45d6af98238a50c2133230ca53b2efc0a2f774d9895ed",
+  "release_seeds": [42, 43, 44, 45, 46, 47, 48, 49],
+  "train": {
+    "families": ["kv_store", "log_triage", "needle_retention", "sudoku_sketchpad"],
+    "seeds": [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007]
+  },
+  "held_out": {
+    "families": ["sudoku_sketchpad"],
+    "seeds": [2000, 2001, 2002, 2003]
+  },
+  "development": {
+    "tasks": [
+      {"family": "kv_store", "seed": 3000},
+      {"family": "kv_store", "seed": 3001},
+      {"family": "kv_store", "seed": 3002},
+      {"family": "kv_store", "seed": 3003},
+      {"family": "kv_store", "seed": 3004},
+      {"family": "kv_store", "seed": 3005},
+      {"family": "kv_store", "seed": 3006},
+      {"family": "kv_store", "seed": 3007},
+      {"family": "kv_store", "seed": 3008},
+      {"family": "kv_store", "seed": 3009},
+      {"family": "kv_store", "seed": 3010},
+      {"family": "kv_store", "seed": 3011},
+      {"family": "log_triage", "seed": 3012},
+      {"family": "log_triage", "seed": 3013},
+      {"family": "log_triage", "seed": 3014},
+      {"family": "log_triage", "seed": 3015},
+      {"family": "log_triage", "seed": 3016},
+      {"family": "log_triage", "seed": 3017},
+      {"family": "log_triage", "seed": 3018},
+      {"family": "log_triage", "seed": 3019},
+      {"family": "log_triage", "seed": 3020},
+      {"family": "log_triage", "seed": 3021},
+      {"family": "needle_retention", "seed": 3022},
+      {"family": "needle_retention", "seed": 3023},
+      {"family": "needle_retention", "seed": 3024},
+      {"family": "needle_retention", "seed": 3025},
+      {"family": "needle_retention", "seed": 3026},
+      {"family": "needle_retention", "seed": 3027},
+      {"family": "needle_retention", "seed": 3028},
+      {"family": "needle_retention", "seed": 3029},
+      {"family": "needle_retention", "seed": 3030},
+      {"family": "needle_retention", "seed": 3031}
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "repository": "https://github.com/RulinShao/ContextBench",
+  "commit": "a92c98c037bc2fff678cad10015baccc3858cc49",
+  "vocabulary": {
+    "url": "https://openaipublic.blob.core.windows.net/encodings/o200k_base.tiktoken",
+    "sha256": "446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+  },
+  "files": {
+    "README.md": "14ff80b8c1cb5a2ff490ea5e57b7c15515e28212e494b4ff289b49708db64c32",
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "contextbench/__init__.py": "f443f748fc8bfd7a3dd62800f4551db1110590564987f19b8048f13ab373ce1a",
+    "contextbench/runner.py": "a9c178a114071f18c6584dabcbcd9e5301fee00bd855440830c84f7219064bc7",
+    "contextbench/stream.py": "60b0d05b58e2f2a9ecbd0f7b8d25c5572b386120681e51ae6586b31c6a057056",
+    "contextbench/tokens.py": "abb8afe2aa88615e50096b584ed907098dc21ef9969c884e6e6c4f3ef668da28",
+    "contextbench/version.py": "9e6819fc2cf663f60c5da4a263d5a099e8806907d2daba27c2d2091405dbebed",
+    "contextbench/graders/__init__.py": "3c2d07e58e4bf2a5b97168c3f435c9aa0e9169dadf4646bdb20687009382d5e9",
+    "contextbench/graders/base.py": "03dbd3f39421b9a1d8b1bfe567a6dfc6265792b08b367f400cac17bfe81ad308",
+    "contextbench/graders/kv.py": "e28d15629b0ab0a4734a883fbb455bb1a2aa0a3831b3190a6abf4b588eb85cfd",
+    "contextbench/graders/log.py": "009b69591793f92a30a637bd0437b5ef07f081fe0d28e45fe61b849fce3bcabf",
+    "contextbench/graders/needle.py": "976032933874d73dd76b1b06db0d56f440b6576e6abe02157992895b7e71573f",
+    "contextbench/graders/sudoku.py": "d6a0775fc2e4e19c77ed70a06baddf2a24c7bdf2d20da45c1594c937a872f7ae",
+    "contextbench/tasks/__init__.py": "493d32d711afa63083811b2372b427d521419e0973a8a3c7ea6ac7ef8b00c6a5",
+    "contextbench/tasks/scaffold.py": "faa749543df53a376202d347de61385480b3af6880c4816f1df052127c1b9dff",
+    "contextbench/tasks/kv_store/__init__.py": "cac8e64e0bf729faa6c34dd347a1c5dd243f47be62349f642faebef2c8fc0913",
+    "contextbench/tasks/kv_store/generate.py": "9be35b7f39d725d9c4171019042528d8d2b2ac6ba75ac9a8b09a5636073ee600",
+    "contextbench/tasks/kv_store/scaffold.md": "eca09d752d97d708214ea51ffba16a971b576a84ee3b18e53aabaa6e320bfe4d",
+    "contextbench/tasks/log_triage/__init__.py": "a601d396274d49238eaf648ff8e3b89a3540164907623fa8770f605cab730e0a",
+    "contextbench/tasks/log_triage/generate.py": "1cf6cc51906c12ee968ba9501d28dec8912878936549196551b9b782e6b431a3",
+    "contextbench/tasks/log_triage/scaffold.md": "534e9cc603297a2994fdea235f1af7b90b61dc06fc7826e3eb52290764a538c2",
+    "contextbench/tasks/needle_retention/__init__.py": "0b84fe683dea2455c38bf9922a9c681e9e75d8a022c5dd8d2c971cd7aad8a3bf",
+    "contextbench/tasks/needle_retention/generate.py": "9e18a2b8db1c44657819aa05f9d7e222f037810578771fa8c5dca2aa91a3fd3b",
+    "contextbench/tasks/needle_retention/scaffold.md": "bc37e61bf74eb630c0fa6d4dfaf4bb7cd6586d908cb96fc895a60ee9f70076e5",
+    "contextbench/tasks/sudoku_sketchpad/__init__.py": "ee671446950a0c44b6a4c95ecaf59072434f923de808cb08f9eec56e4b969155",
+    "contextbench/tasks/sudoku_sketchpad/generate.py": "9a040d8475790dedc662525a153395d5d7de0cddead7ba208cba661ed144c22b",
+    "contextbench/tasks/sudoku_sketchpad/scaffold.md": "416f12c0fbac327021caeac615562f2314c1fc22a7601c76922816d202cb0f75"
+  }
+}

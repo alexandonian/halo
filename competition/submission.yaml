@@ -23,23 +23,23 @@ schema: 1
 #   optimization    opt-<model>   make Halo train that model faster or with less memory
 #   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
 # The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: ""
+track: "ft-hf"
 
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: ["modal"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "A 4B model trained to manage its own context window in ContextBench: 0.044 to 1.000"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "Qwen3.5-4B, post-trained with Halo (LoRA SFT) on 3,882 scripted examples, learns to manage its own context in ContextBench: it offloads, collapses and pins messages through one code tool so a task that streams more text than the 32,768-token window still fits. On the official command the untrained 4B scores 0.044 and the trained model 1.000 (seeds 1, 2, 3, Tool prompt). Training data comes from scripted policies, not from another model. The code (environment, scripted policies, row writer, trainer launcher, evaluator) is in contextbench_context/."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
 # and the submitted commit is your submission.
-base_commit: ""
+base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
@@ -54,10 +54,10 @@ base_commit: ""
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  command: "python3 contextbench_context/eval.py --model korapando/halo-context-qwen3.5-4b --seed 1 --out /tmp/eval-1"
+  config: ""
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  hardware: "H100"  # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
   minutes: null     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
@@ -68,18 +68,22 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "ContextBench reward, mean over four tasks per seed, Tool prompt"
+  unit: "reward, 0 to 1"
+  baseline: 0.044   # headline number WITHOUT your change (base commit, or the base model)
+  value: 1.0        # the same WITH it
+  repeats: 3        # how many times you measured each side. At least 3.
+  seed: 1
+  conditions: "eval.py in Halo's training image, one H100, merged weights in bfloat16, greedy decoding, thinking off, 32,768-token window; seeds 1, 2 and 3 (seed above is the first; the command takes each in turn), 4 fresh tasks per seed, one per family; baseline is Qwen/Qwen3.5-4B at revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a, the same seeds and tasks. Baseline per seed 0.047, 0.047, 0.039; trained 1.000 on each. A model that does nothing scores 0.047."  # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "Tool prompt, official command, mean of seeds 1-3", baseline: 0.044, value: 1.0}
+    - {label: "Tool + strategy prompt, official command, seed 1 (untrained base run on seed 1 only)", baseline: 0.008, value: 1.0}
+    - {label: "LiveCodeBench pass@1, 300 problems (slowdown: general ability)", baseline: 0.297, value: 0.163}
+    - {label: "GPQA Diamond accuracy, 198 questions", baseline: 0.510, value: 0.540}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,15 +106,15 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "korapando/halo-context-qwen3.5-4b"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
+  recipe: "contextbench_context/recipes/entry-4b.yaml"            # path of the Halo config you trained with
+  command: "python3 -B contextbench_context/sft_rows.py --trainer --also-wording contextbench_context/wording/general-recipe.json --out .runs/entry-4b && modal run contextbench_context/modal_sft.py"           # the training command you ran. Its seed goes in result.seed.
+  dataset: "korapando/halo-context-qwen3.5-4b-sft"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "contextbench_context/sft_rows.py"      # path of the code that generated it
   generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  eval_command: "python3 contextbench_context/eval.py --model korapando/halo-context-qwen3.5-4b --seed 1 --out /tmp/eval-1"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "contextbench_context/split.json and contextbench_context/contextbench.json: fresh tasks are generated at run time from ContextBench (RulinShao/ContextBench at commit a92c98c037bc2fff678cad10015baccc3858cc49) by seed, never stored"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -120,7 +124,7 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
+  used: "Modal: every training run and every measurement, in Halo's public training and vLLM images on H100 and H200 GPUs."          # which partner platforms you used, and for what
   url: ""           # where to look at what you built, for example a demo
   video: ""
 
@@ -149,17 +153,24 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
+builds_on:       # anyone else's published work you reused. You only get credit for what you add on top.
+  - "ContextBench (Rulin Shao et al.), https://github.com/RulinShao/ContextBench, commit a92c98c037bc2fff678cad10015baccc3858cc49, Apache-2.0: tasks, runner and graders"
+  - "Qwen3.5-4B (Alibaba Cloud), https://huggingface.co/Qwen/Qwen3.5-4B, revision 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a, Apache-2.0: the base model"
+  - "Halo (White Circle) training and vLLM images: the SFT trainer and the official evaluation image"
+#     # anyone else's published work you reused. You only get credit for what you add on top.
 writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
 artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+agents:           # coding agents used
+  - {name: "Claude Code", model: "claude-opus-5-5"}
+  - {name: "Claude Code", model: "claude-sonnet-5-5"}
+  - {name: "Codex CLI", model: "gpt-6.1-sol"}
+notes: "The task is to keep what later operations need while a task streams more text than the window holds. The model gets one code tool and edits its own context with it: offload a message, collapse a finished call, pin what must stay. Training data is scripted: for each of four task families, a scripted policy plays the task through the same environment the model is scored in, and each turn becomes one example (96 episodes, 3,882 examples under two prompts). Qwen3.5-4B LoRA (rank 64, alpha 128), learning rate 1e-4, 586 steps, 66 minutes on one H200 on Modal. Model and dataset are private until the final submission; they will be public with cards for the White Circle Halo Competition."          # free form: anything else the judges should know
+limitations: "1.000 is the ceiling: the model solves every task measured, so these tasks cannot rank it against a better one. Twelve tasks a row (three seeds of four). All four task families are in training, and the evaluation seeds are fresh; this tests unseen tasks of trained families, not transfer to a new family. Training data is scripted, so the result measures how well the model learned each scripted policy. Wording matters: one variant trained on one prompt scored 1.000 under it and 0.500 under the other. It costs coding ability: LiveCodeBench pass@1 fell from 0.297 to 0.163 (paired 95% interval -0.180 to -0.087); GPQA Diamond did not move beyond noise (+0.030, interval -0.035 to +0.091). The larger models and training variants were scored on a faster route (Halo's vLLM image), not the official command. Thinking on was measured for untrained models only."    # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra: {model: "Qwen/Qwen3.5-4B"}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
