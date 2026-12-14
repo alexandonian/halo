@@ -9,9 +9,11 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: Qwen/Qwen3.5-4B
 - Category (optimization tracks): not applicable
 - Reference row (optimization tracks): not applicable
-- Best-use tracks: modal
+- Best-use tracks: modal, nebius, openrouter
 - Team lead: @alexandonian
 - Branch of the public fork that holds the final code: submission
+- Writeup: https://huggingface.co/spaces/korapando/halo-context
+- Agent sessions (trajectories): https://huggingface.co/datasets/korapando/halo-context-agent-sessions
 
 ## What changed and why
 
@@ -27,7 +29,7 @@ On the official command (`eval.py` in Halo's training image, one H100, merged we
 python3 contextbench_context/eval.py --model korapando/halo-context-qwen3.5-4b --seed 1 --out /tmp/eval-1
 ```
 
-It needs one GPU (we measured on an H100). It downloads only public files, needs no token, and prints one score per prompt, the Tool prompt first. Run it with `--model Qwen/Qwen3.5-4B` for the base. Training: `sft_rows.py` writes the rows, and `modal_sft.py` runs `halo launch sft` with `contextbench_context/recipes/entry-4b.yaml`. The checkpoint and the training data are private until the final submission. `contextbench_context/README.md` gives every step.
+It needs one GPU (we measured on an H100). It downloads only public files, needs no token, and prints one score per prompt, the Tool prompt first. Run it with `--model Qwen/Qwen3.5-4B` for the base. Training: `sft_rows.py` writes the rows, and `modal_sft.py` runs `halo launch sft` with `contextbench_context/recipes/entry-4b.yaml`. The checkpoint and the training data are public on Hugging Face, with cards for the White Circle Halo Competition. `contextbench_context/README.md` gives every step.
 
 ## What it builds on
 
